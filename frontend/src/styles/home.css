@@ -1,0 +1,149 @@
+.hero{
+    min-height: 500px;
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-position: center;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+@media (max-width: 768px) {
+    .hero {
+        min-height: 300px;
+        padding: 20px;
+        text-align: center;
+    }
+}
+
+input::placeholder {
+    color: #999;
+    font-style: italic;
+}
+
+.hovereffect:hover{
+    transform: scale(1.05);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+    transition: transform 0.3s ease-in-out;
+}
+
+.heart-anim:hover{
+    transform: scale(1.2);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+    transition: transform 0.3s ease-in-out;
+}
+/* ---------- How it works (replaces "What are you craving?" section) ---------- */
+.nk-how-it-works {
+  background: var(--nk-cream, #fff8f0);
+  padding: 80px 24px;
+}
+
+.nk-how-head {
+  max-width: 640px;
+  margin: 0 auto 48px;
+  text-align: center;
+}
+
+.nk-how-eyebrow {
+  display: inline-block;
+  background: rgba(252, 163, 17, 0.15);
+  color: #e6930d;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  border-radius: 999px;
+  padding: 7px 16px;
+  margin-bottom: 16px;
+}
+
+.nk-how-head h2 {
+  color: var(--nk-navy, #14213d);
+  font-weight: 800;
+  margin-bottom: 12px;
+}
+
+.nk-how-head p {
+  color: #6b7280;
+  margin: 0;
+}
+
+.nk-how-steps {
+  max-width: 1140px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+.nk-how-step {
+  background: #fff;
+  border: 1px solid rgba(20, 33, 61, 0.08);
+  border-radius: 18px;
+  padding: 32px 26px;
+  text-align: center;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.nk-how-step:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 16px 36px rgba(20, 33, 61, 0.12);
+}
+
+.nk-how-icon {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 18px;
+  border-radius: 50%;
+  background: var(--nk-orange, #fca311);
+  color: var(--nk-navy, #14213d);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+}
+
+.nk-how-step h5 {
+  color: var(--nk-navy, #14213d);
+  font-weight: 800;
+  margin-bottom: 10px;
+}
+
+.nk-how-step p {
+  color: #6b7280;
+  font-size: 0.92rem;
+  margin: 0;
+}
+
+.nk-how-quote {
+  max-width: 640px;
+  margin: 56px auto 0;
+  text-align: center;
+  background: #fff;
+  border-left: 4px solid var(--nk-orange, #fca311);
+  border-radius: 14px;
+  padding: 26px 30px;
+  box-shadow: 0 8px 24px rgba(20, 33, 61, 0.07);
+}
+
+.nk-how-quote-text {
+  color: var(--nk-navy, #14213d);
+  font-size: 1.05rem;
+  font-style: italic;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.nk-how-quote-author {
+  color: #6b7280;
+  font-size: 0.85rem;
+  margin: 0;
+}
+
+@media (max-width: 900px) {
+  .nk-how-steps {
+    grid-template-columns: 1fr;
+    max-width: 480px;
+  }
+}

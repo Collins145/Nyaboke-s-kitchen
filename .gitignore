@@ -1,0 +1,4 @@
+cookies.txt
+*.log
+__pycache__/
+*.py[cod]

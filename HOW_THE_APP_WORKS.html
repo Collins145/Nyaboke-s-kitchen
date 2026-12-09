@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Nyaboke's Kitchen - How the App Works</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Nyaboke's Kitchen - How the App Works</h1>
+</header>
+<h1 id="stew-nyabokes-kitchen--how-the-app-works">🍲 Nyaboke's Kitchen —
+How the App Works</h1>
+<p><em>A plain-language guide for anyone — no technical background
+needed.</em></p>
+<hr />
+<h2 id="table-of-contents">Table of Contents</h2>
+<ol type="1">
+<li><a href="#1-what-is-this-app">What is this app?</a></li>
+<li><a href="#2-the-big-picture">The big picture</a></li>
+<li><a href="#3-the-two-brains-of-the-app">The two "brains" of the
+app</a></li>
+<li><a href="#4-the-guest-experience">The guest experience — from first
+visit to checkout</a></li>
+<li><a href="#5-how-mpesa-payment-works">How M-PESA payment works — step
+by step</a></li>
+<li><a href="#6-order-tracking">Order tracking — what the customer
+sees</a></li>
+<li><a href="#7-the-kitchenadmin-side">The kitchen/admin side</a></li>
+<li><a href="#8-extra-features">Extra features</a></li>
+<li><a href="#9-where-everything-lives">Where everything lives (a map of
+the code)</a></li>
+<li><a href="#10-quick-glossary">Quick glossary</a></li>
+</ol>
+<hr />
+<h2 id="1-what-is-this-app">1. What is this app?</h2>
+<p>Nyaboke's Kitchen is an <strong>online food ordering system</strong>
+for a Kenyan restaurant. It lets customers:</p>
+<ul>
+<li>Browse the menu with photos and prices</li>
+<li>Search for a specific dish</li>
+<li>Save favourite dishes to a <strong>wishlist</strong></li>
+<li>Add meals to a <strong>cart</strong></li>
+<li>Pay for the order with <strong>M-PESA</strong> (money goes straight
+to the restaurant's phone/Safaricom account — no cash, no card
+needed)</li>
+<li><strong>Track the order</strong> in real time: <em>Received →
+Confirmed → Being Prepared → Ready for Pickup → Delivered</em></li>
+</ul>
+<p>Behind the scenes, the restaurant owner has a private <strong>admin
+dashboard</strong> to manage the menu, see every incoming order, update
+order status, view reports, and manage customer accounts and
+reviews.</p>
+<hr />
+<h2 id="2-the-big-picture">2. The big picture</h2>
+<p>Think of the app as three parts talking to each other:</p>
+<pre><code> ┌────────────────────┐        ┌────────────────────┐        ┌────────────────────┐
+ │   THE CUSTOMER     │        │   THE RESTAURANT   │        │     SAFARICOM      │
+ │                    │        │      &quot;SERVER&quot;      │        │      (M-PESA)      │
+ │  Phone / laptop    │ ◄────► │  Keeps the menu,   │ ◄────► │  Handles the money │
+ │  sees the website  │        │  cart, and orders  │        │  sends payment     │
+ │                    │        │                    │        │  prompts &amp; receipts│
+ └────────────────────┘        └────────────────────┘        └────────────────────┘</code></pre>
+<ul>
+<li><strong>The customer</strong> only ever interacts with the
+<strong>website</strong> (the colourful pages).</li>
+<li>The website constantly <strong>asks the server</strong> for
+information — <em>"What's on the menu?"</em>, <em>"Is this user logged
+in?"</em>, <em>"What's the status of order #1234?"</em></li>
+<li>When it's time to pay, the server <strong>asks Safaricom</strong> to
+send an M-PESA prompt to the customer's phone. Safaricom then
+<strong>calls the server back</strong> to say whether the payment
+succeeded.</li>
+</ul>
+<hr />
+<h2 id="3-the-two-brains-of-the-app">3. The two "brains" of the app</h2>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>What it is</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Frontend</strong> (the "face")</td>
+<td>Built with <strong>React</strong> — the technology that draws the
+website pages in the browser</td>
+<td>Everything the customer sees and clicks: menu pages, cart, checkout,
+tracking</td>
+</tr>
+<tr>
+<td><strong>Backend</strong> (the "brain")</td>
+<td>Built with <strong>Django</strong> — a program running on a
+server</td>
+<td>Stores all the data (menu, users, orders, payments) and answers the
+frontend's questions through an <strong>API</strong> — a private
+messenger channel between the two</td>
+</tr>
+</tbody>
+</table>
+<p>The frontend never touches the database directly. It always goes
+through the backend's API. That keeps the data safe and consistent.</p>
+<p>The backend has two "departments":</p>
+<ol type="1">
+<li><strong><code>foodordering</code></strong> — the restaurant
+department: users, menu, cart, orders, delivery addresses, tracking,
+reviews.</li>
+<li><strong><code>mpesa</code></strong> — the payments department: talks
+to Safaricom's <strong>Daraja</strong> payment platform.</li>
+</ol>
+<hr />
+<h2 id="4-the-guest-experience">4. The guest experience</h2>
+<h3 id="step-1--arriving-at-the-home-page">Step 1 — Arriving at the home
+page</h3>
+<p>The home page (<code>Home</code>) automatically asks the server for
+<strong>9 random dishes</strong> and displays them as beautiful cards
+with photos, names, and prices. The customer also sees a navigation bar
+with links to the full menu, search, cart, and wishlist.</p>
+<h3 id="step-2--browsing-the-menu">Step 2 — Browsing the menu</h3>
+<ul>
+<li><strong>Full menu page</strong> (<code>Food Menu</code>): shows
+every dish, organised for easy scanning.</li>
+<li><strong>Search</strong> (<code>Search</code>): the customer types
+e.g. <em>"chicken"</em>; the server searches all dish names and returns
+matches instantly.</li>
+<li><strong>Dish detail</strong> (<code>Food Detail</code>): tapping a
+card opens a page with the full description, price, photo, quantity
+options, and buttons to <strong>add to cart</strong> or <strong>add to
+wishlist</strong>.</li>
+</ul>
+<h3 id="step-3--registering--logging-in">Step 3 — Registering / logging
+in</h3>
+<p>Before buying, the customer creates an account
+(<strong>Register</strong>) with first name, last name, email, phone
+number, and password — or logs in (<strong>Login</strong>) using either
+their <strong>email or phone number</strong> plus password.</p>
+<blockquote>
+<p>💡 The app remembers who is logged in using a small note stored in
+the browser ("user ID" and "name"), so the customer doesn't have to log
+in again on every page.</p>
+</blockquote>
+<h3 id="step-4--the-cart">Step 4 — The cart</h3>
+<p>The <strong>cart</strong> is a running list: <em>"1 plate of Ugali +
+Sukuma, 2 cups of Chai"</em>.</p>
+<ul>
+<li>The customer can increase or decrease quantities.</li>
+<li>The app recalculates the <strong>total</strong> live as items
+change.</li>
+<li>The cart is saved on the server too, so it survives closing the
+browser.</li>
+</ul>
+<h3 id="step-5--checkout--delivery-details">Step 5 — Checkout &amp;
+delivery details</h3>
+<p>At the <strong>Payment</strong> page the customer:</p>
+<ol type="1">
+<li>Enters the <strong>delivery address</strong> (where the food should
+go).</li>
+<li>Confirms the <strong>phone number</strong> that will receive the
+M-PESA prompt.</li>
+<li>Reviews the final amount.</li>
+</ol>
+<hr />
+<h2 id="5-how-m-pesa-payment-works">5. How M-PESA payment works</h2>
+<p>This is the most interesting part. Here's the whole journey of one
+order, in plain English:</p>
+<pre><code>CUSTOMER                RESTAURANT SERVER                    SAFARICOM (Daraja)
+   │                            │                                   │
+   │ 1. &quot;Pay KSh 500&quot;           │                                   │
+   ├───────────────────────────►│                                   │
+   │                            │ 2. Create the order, reserve      │
+   │                            │    the items, note the payment    │
+   │                            │    as &quot;pending&quot;                   │
+   │                            │ 3. &quot;Send a payment prompt to      │
+   │                            │    this phone for KSh 500&quot;        │
+   │                            ├──────────────────────────────────►│
+   │ 4. Phone buzzes:           │                                   │
+   │  &quot;Enter M-PESA PIN to pay  │                                   │
+   │   KSh 500 to Nyaboke&#39;s     │                                   │
+   │   Kitchen&quot;                 │                                   │
+   │ ◄──────────────────────────────────────────────────────────────┤
+   │ 5. Enters PIN              │                                   │
+   │───────────────────────────────────────────────────────────────►│
+   │                            │ 6. Safaricom CALLS the server     │
+   │                            │    back: &quot;Payment succeeded,      │
+   │                            │    receipt BKX3F9...&quot;             │
+   │                            │◄──────────────────────────────────┤
+   │                            │ 7. Server marks the payment       │
+   │                            │    &quot;PAID&quot; and activates the order │
+   │ 8. Customer sees:          │                                   │
+   │  &quot;Payment confirmed!       │                                   │
+   │   Receipt: BKX3F9...&quot;      │                                   │
+   │ ◄──────────────────────────┤                                   │</code></pre>
+<p><strong>What happens behind each step:</strong></p>
+<ol type="1">
+<li><strong>Checkout request</strong> — The frontend tells the server:
+<em>"User #12 wants to pay for their cart, address is X, phone is
+07XX…"</em></li>
+<li><strong>Order creation</strong> — The server writes a permanent
+record: an <strong>order number</strong> (unique, so no two orders get
+confused), the delivery address, and each cart item is stamped with that
+order number and marked <em>"order placed"</em>.</li>
+<li><strong>STK Push</strong> — The server asks Safaricom (through its
+<strong>Daraja</strong> API) to pop the payment prompt on the customer's
+phone. This is called an <em>"STK Push"</em>. The server keeps a record
+of the transaction marked <strong>pending</strong>.</li>
+<li><strong>The prompt</strong> — Safaricom shows the amount, the payee,
+and asks for the PIN.</li>
+<li><strong>PIN entry</strong> — Money moves from the customer to the
+restaurant's M-PESA account.</li>
+<li><strong>The callback</strong> — Safaricom immediately notifies the
+server (a <em>callback URL</em>) with the result: success or failure,
+plus the <strong>M-PESA receipt number</strong> (e.g.
+<code>BKX3F9QW2A</code>) and the exact amount received.</li>
+<li><strong>Recording the result</strong> —
+<ul>
+<li>✅ <strong>Success:</strong> transaction is marked <em>success</em>
+with the receipt number; the order is confirmed and the customer is sent
+to the <strong>payment success page</strong>.</li>
+<li>❌ <strong>Failure / timeout:</strong> the reserved order items are
+<strong>released back</strong> into the cart (nothing is lost) and the
+customer is shown a payment-failed page where they can retry.</li>
+</ul></li>
+<li><strong>Polling while waiting</strong> — While the customer stares
+at the "waiting for payment…" screen, the frontend quietly asks the
+server every few seconds: <em>"Has Safaricom replied yet?"</em> The
+moment the answer changes, the page updates automatically. No refreshing
+needed.</li>
+</ol>
+<blockquote>
+<p>🔐 <strong>Why this is safe:</strong> The server — not the browser —
+is the only one that talks to Safaricom. The secret keys (consumer key,
+secret, passkey) never leave the server. The browser just asks <em>"did
+it work?"</em> and receives a yes/no.</p>
+</blockquote>
+<hr />
+<h2 id="6-order-tracking">6. Order tracking</h2>
+<p>Every order walks through a fixed lifecycle, recorded in a
+<strong>tracking table</strong>:</p>
+<pre><code>Received ──► Confirmed ──► Being Prepared ──► Ready for Pickup ──► Delivered
+   │
+   └──► Cancelled (customer can cancel before preparation starts)</code></pre>
+<ul>
+<li>The customer opens <strong>Track Order</strong> and enters the order
+number (or taps it from <em>My Orders</em>).</li>
+<li>The app shows a <strong>timeline</strong>: each stage with its
+date/time and a remark from the kitchen (e.g. <em>"Chef is preparing
+your order"</em>).</li>
+<li>Each status change is timestamped, so the customer always knows
+exactly when things happened.</li>
+<li><strong>My Orders</strong> lists all the customer's past orders with
+their current status at a glance.</li>
+</ul>
+<hr />
+<h2 id="7-the-kitchenadmin-side">7. The kitchen/admin side</h2>
+<p>The admin area is a <strong>separate, password-protected
+section</strong> at <code>/admin-login</code>. Regular customers never
+see it.</p>
+<p>Admin logs in with a staff username/password. The app checks with the
+server: <em>"Is this really an admin?"</em> If yes, the admin pages
+unlock (a protected route guard keeps customers out even if they type
+the admin URL by hand).</p>
+<h3 id="what-the-admin-can-do">What the admin can do</h3>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Pages</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Menu</strong></td>
+<td>Add / Edit / Manage Food, Add / Edit / Manage Category</td>
+<td>Create dish categories (e.g. <em>Main Courses</em>,
+<em>Drinks</em>), add dishes with photos, prices, descriptions, and
+availability toggle</td>
+</tr>
+<tr>
+<td><strong>Orders</strong></td>
+<td>All Orders, Confirmed, Not Confirmed, Being Prepared, Pickup,
+Delivered, Cancelled</td>
+<td>Every order appears in the matching status list; the admin moves
+orders along the pipeline</td>
+</tr>
+<tr>
+<td><strong>Order details</strong></td>
+<td>View Order, Search Orders</td>
+<td>Open any order to see the dishes, quantities, address, payment
+status, and M-PESA receipt</td>
+</tr>
+<tr>
+<td><strong>Customers</strong></td>
+<td>Manage Users</td>
+<td>See registered customers and their details</td>
+</tr>
+<tr>
+<td><strong>Reports</strong></td>
+<td>Order Report</td>
+<td>Summaries of orders over time — useful for business decisions</td>
+</tr>
+<tr>
+<td><strong>Reviews</strong></td>
+<td>Manage Reviews</td>
+<td>Approve or remove customer reviews shown on the site</td>
+</tr>
+<tr>
+<td><strong>Dashboard</strong></td>
+<td>Admin Dashboard</td>
+<td>The home screen: quick counts and shortcuts to everything above</td>
+</tr>
+</tbody>
+</table>
+<h3 id="a-typical-day-for-the-admin">A typical day for the admin</h3>
+<ol type="1">
+<li><strong>Morning:</strong> open the dashboard, see new orders that
+arrived overnight.</li>
+<li><strong>Confirm</strong> each order → customer's tracking timeline
+updates instantly.</li>
+<li>Kitchen starts cooking → status moves to <strong>Being
+Prepared</strong>.</li>
+<li>Food is packed → <strong>Ready for Pickup</strong>.</li>
+<li>Rider delivers → <strong>Delivered</strong>. Done.</li>
+</ol>
+<hr />
+<h2 id="8-extra-features">8. Extra features</h2>
+<ul>
+<li><strong>Wishlist</strong> — a personal "someday" list; dishes saved
+for later, separate from the cart.</li>
+<li><strong>Chatbot</strong> — a small helper widget that can answer
+common questions.</li>
+<li><strong>Profile &amp; password change</strong> — customers can
+update their details and change their password.</li>
+<li><strong>Image handling</strong> — dish photos are stored on the
+server and served to the website; there are migration scripts in the
+codebase that keep the Kenyan food photos consistent and
+professional-looking.</li>
+<li><strong>Reviews</strong> — customers can leave feedback on dishes;
+the admin moderates them.</li>
+</ul>
+<hr />
+<h2 id="9-where-everything-lives">9. Where everything lives</h2>
+<pre><code>Nyaboke&#39;s_kitchen/
+│
+├── frontend/                    ← THE FACE (what customers see)
+│   ├── src/
+│   │   ├── App.js               ← Master map: every page and its web address
+│   │   ├── api.js               ← The single &quot;phone line&quot; to the server
+│   │   ├── pages/               ← One file per screen (Home, Cart, Payment,
+│   │   │                           TrackOrder, Admin pages, and so on)
+│   │   ├── components/          ← Reusable pieces (Login form, Register,
+│   │   │                           chatbot, admin sidebar, layout)
+│   │   ├── context/             ← Shared state: CartContext (cart contents
+│   │   │                           available on every page) and WishlistContext
+│   │   └── styles/              ← The look &amp; feel (colours, spacing, fonts)
+│   └── .env                     ← Points the app at the right server
+│
+├── backend/                     ← THE BRAIN (data and money)
+│   ├── foodordering/
+│   │   ├── models.py            ← The &quot;filing system&quot;: User, Category, Food,
+│   │   │                          Cart, OrderAddress, FoodTracking, PaymentDetail…
+│   │   ├── views.py             ← Every &quot;question&quot; the frontend can ask
+│   │   ├── serializers.py       ← Translates database records into web-friendly data
+│   │   └── migrations/          ← Menu/history updates (including photo upgrades)
+│   ├── mpesa/
+│   │   ├── views.py             ← Checkout, STK push, Safaricom callback, status check
+│   │   └── daraja.py            ← The direct line to Safaricom&#39;s Daraja API
+│   ├── backend/settings.py      ← Server configuration
+│   ├── media/food_images/       ← All the dish photos
+│   ├── .env                     ← Secret keys (M-PESA credentials, callback URL)
+│   └── MPESA_SETUP.md           ← How to test a real M-PESA payment
+│
+└── HOW_THE_APP_WORKS.md         ← This document</code></pre>
+<hr />
+<h2 id="10-quick-glossary">10. Quick glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Plain meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Frontend</strong></td>
+<td>The part of the app drawn in the customer's browser</td>
+</tr>
+<tr>
+<td><strong>Backend / server</strong></td>
+<td>The computer that stores data and makes decisions</td>
+</tr>
+<tr>
+<td><strong>API</strong></td>
+<td>The messenger channel between frontend and backend</td>
+</tr>
+<tr>
+<td><strong>Cart</strong></td>
+<td>The running list of items the customer intends to buy</td>
+</tr>
+<tr>
+<td><strong>Wishlist</strong></td>
+<td>Saved items for future purchases</td>
+</tr>
+<tr>
+<td><strong>STK Push</strong></td>
+<td>Safaricom's feature that pops a payment request on a phone</td>
+</tr>
+<tr>
+<td><strong>Daraja</strong></td>
+<td>Safaricom's official developers' platform the server talks to</td>
+</tr>
+<tr>
+<td><strong>Callback</strong></td>
+<td>Safaricom calling the server back to report the payment result</td>
+</tr>
+<tr>
+<td><strong>Order number</strong></td>
+<td>A unique code (e.g. <code>ORD-2026-000123</code>) identifying one
+order</td>
+</tr>
+<tr>
+<td><strong>Receipt number</strong></td>
+<td>Safaricom's proof-of-payment code shown to both sides</td>
+</tr>
+<tr>
+<td><strong>Pending</strong></td>
+<td>Waiting — payment has been requested but not yet confirmed</td>
+</tr>
+<tr>
+<td><strong>Migration</strong></td>
+<td>A recorded update to the database structure</td>
+</tr>
+<tr>
+<td><strong>Admin route guard</strong></td>
+<td>A lock that keeps non-admins out of the kitchen dashboard</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<p><em>Last updated: December 2026. Built with React (frontend), Django
+(backend), and Safaricom Daraja M-PESA (payments).</em></p>
+</body>
+</html>
