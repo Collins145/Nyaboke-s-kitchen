@@ -139,6 +139,21 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 
+# Email notifications (orders & status updates)
+# Console backend prints emails to the server log in dev; set SMTP_* env vars in production.
+if os.environ.get("EMAIL_HOST"):
+    EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+    EMAIL_HOST = os.environ.get("EMAIL_HOST")
+    EMAIL_PORT = int(os.environ.get("EMAIL_PORT", "587"))
+    EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")
+    EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
+    EMAIL_USE_TLS = os.environ.get("EMAIL_USE_TLS", "true").lower() in {"1", "true", "yes"}
+else:
+    EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "orders@nyabokeskitchen.com")
+ADMIN_EMAIL = os.environ.get("ADMIN_EMAIL", "kitchen@nyabokeskitchen.com")
+
+
 # Internationalization
 # https://docs.djangoproject.com/en/5.2/topics/i18n/
 
@@ -167,4 +182,12 @@ REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': [
         'rest_framework.authentication.SessionAuthentication',
     ],
+    # Rate limits for customer-facing auth / review endpoints
+    'DEFAULT_THROTTLE_RATES': {
+        'customer_login': '10/minute',
+        'customer_register': '5/hour',
+        'review_write': '10/hour',
+        'contact': '5/hour',
+        'admin_login': '5/minute',
+    },
 }

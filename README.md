@@ -6,21 +6,47 @@ staff manage menu items and orders through a protected admin area.
 
 **Live demo:** No Nyaboke's Kitchen demo URL is currently configured.
 
-## Screenshots
+## Customer Journey
 
-### Homepage
+Follow the customer experience from the landing page through order tracking.
+These are full-width desktop screenshots; select any image to open its
+full-resolution version.
 
-![Nyaboke's Kitchen homepage](screenshot/nyaboke-home.png)
+### 1. Landing page
 
-### How ordering works
+<a href="doc_shots/01_home.png"><img src="doc_shots/01_home.png" alt="Nyaboke's Kitchen landing page" width="100%"></a>
 
-![The three ordering steps](screenshot/nyaboke-ordering.png)
+### 2. Create an account
 
-### Cart and checkout
+<a href="doc_shots/02_register.png"><img src="doc_shots/02_register.png" alt="Customer registration page" width="100%"></a>
 
-![Empty shopping cart](cart_page.png)
+### 3. Sign in
 
-![Checkout and payment options](payment_page.png)
+<a href="doc_shots/03_login.png"><img src="doc_shots/03_login.png" alt="Customer login page" width="100%"></a>
+
+### 4. Browse the menu
+
+<a href="doc_shots/05_menu.png"><img src="doc_shots/05_menu.png" alt="Food menu with meal photos and ordering options" width="100%"></a>
+
+### 5. Find a meal
+
+<a href="doc_shots/06_search.png"><img src="doc_shots/06_search.png" alt="Search results for a meal" width="100%"></a>
+
+### 6. View meal details
+
+<a href="doc_shots/07_food_detail.png"><img src="doc_shots/07_food_detail.png" alt="Meal details and add-to-cart option" width="100%"></a>
+
+### 7. Review the cart
+
+<a href="doc_shots/08_cart.png"><img src="doc_shots/08_cart.png" alt="Customer shopping cart" width="100%"></a>
+
+### 8. Checkout and payment
+
+<a href="doc_shots/09_payment.png"><img src="doc_shots/09_payment.png" alt="Checkout page with delivery and payment options" width="100%"></a>
+
+### 9. Track the order
+
+<a href="doc_shots/10_track_order.png"><img src="doc_shots/10_track_order.png" alt="Order tracking page" width="100%"></a>
 
 ## Features
 

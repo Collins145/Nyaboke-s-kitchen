@@ -78,6 +78,7 @@ const ManageFood = () => {
                                 <th>S.No</th>
                                 <th>Category Name</th>
                                 <th>Food Item Name</th>
+                                <th className="text-center">Featured</th>
                                 <th>Action</th>
                             </tr>
                         </thead>
@@ -87,6 +88,25 @@ const ManageFood = () => {
                                     <td>{indexOfFirstItem + index + 1}</td>
                                     <td>{f.category_name}</td>
                                     <td>{f.item_name}</td>
+                                    <td className="text-center">
+                                        <button
+                                            onClick={() => {
+                                                adminFetch(`https://parampara-and-palms.onrender.com/api/toggle-featured/${f.id}/`, { method: 'PUT' })
+                                                    .then(res => res.json())
+                                                    .then(data => {
+                                                        toast.success(data.message || 'Updated');
+                                                        const flipped = d => d.id === f.id ? { ...d, is_featured: !d.is_featured } : d;
+                                                        setFood(prev => prev.map(flipped));
+                                                        setAllFood(prev => prev.map(flipped));
+                                                    })
+                                                    .catch(() => toast.error('Could not update featured flag'));
+                                            }}
+                                            className={`btn btn-sm ${f.is_featured ? 'btn-warning' : 'btn-outline-secondary'} me-2`}
+                                            title="Show on the home page as a kitchen favourite"
+                                        >
+                                            {f.is_featured ? '★ Featured' : '☆ Not featured'}
+                                        </button>
+                                    </td>
                                     <td className="text-center">
                                         <Link to={`/edit-food/${f.id}`} className='btn btn-primary btn-sm me-2'>Edit</Link>
                                         <button onClick={() => handleDelete(f.id)} className='btn btn-danger btn-sm'>Delete</button>

@@ -27,6 +27,7 @@ class food(models.Model):
     image = models.ImageField(upload_to='food_images/')
     quantity = models.CharField(max_length=100)
     is_available = models.BooleanField(default=True)
+    is_featured = models.BooleanField(default=False)
     creation_date = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
@@ -44,15 +45,64 @@ class cart(models.Model):
         return f"{self.order_number} - {self.User}"
   
 
+class DeliveryZone(models.Model):
+    """A covered delivery area with its own flat fee."""
+    name = models.CharField(max_length=100, unique=True)
+    fee = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['name']
+
+    def __str__(self):
+        return f"{self.name} - KSh {self.fee}"
+
+
+class Coupon(models.Model):
+    """Discount code: percentage or flat amount off an order."""
+    DISCOUNT_TYPES = [('percent', 'Percentage off'), ('flat', 'Flat amount off')]
+    code = models.CharField(max_length=30, unique=True)
+    discount_type = models.CharField(max_length=10, choices=DISCOUNT_TYPES, default='percent')
+    discount_value = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    min_order_amount = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    expiry_date = models.DateField(null=True, blank=True)
+    usage_limit = models.PositiveIntegerField(default=0)  # 0 = unlimited
+    times_used = models.PositiveIntegerField(default=0)
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return self.code
+
+    def is_valid(self):
+        from django.utils import timezone
+        if not self.is_active:
+            return False
+        if self.expiry_date and timezone.now().date() > self.expiry_date:
+            return False
+        if self.usage_limit and self.times_used >= self.usage_limit:
+            return False
+        return True
+
+
 class OrderAddress(models.Model):
     User = models.ForeignKey(User, on_delete=models.CASCADE)
     order_number = models.CharField(max_length=100,null=True)
     address = models.TextField()
+    zone = models.ForeignKey(DeliveryZone, on_delete=models.SET_NULL, null=True, blank=True)
+    delivery_fee = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    discount_amount = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    coupon = models.ForeignKey(Coupon, on_delete=models.SET_NULL, null=True, blank=True)
     order_time = models.DateTimeField(auto_now_add=True)
     order_final_status = models.CharField(max_length=200,null=True)
     def __str__(self):
         return f"{self.order_number} - {self.User}"
-    
+
+
 class FoodTracking(models.Model):
     User = models.ForeignKey(User, on_delete=models.CASCADE)
     order_number = models.CharField(max_length=100, null=True)
@@ -73,7 +123,7 @@ class PaymentDetail(models.Model):
     payment_mode= models.CharField(max_length=20,null=True)
     card_number = models.CharField(max_length=200,null=True,blank=True)
     expiry_date = models.CharField(max_length=10,null=True,blank=True)
-    cvv = models.CharField(max_length=5,null=True,blank=True)
+    cvv = models.CharField(max_length=5,null=True,blank=True,editable=False)  # never stored; legacy column kept
     paymnet_date= models.DateField(auto_now_add=True)
     def __str__(self):
         return f"{self.order_number} - {self.payment_mode}"

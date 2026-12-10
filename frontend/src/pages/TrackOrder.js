@@ -47,6 +47,18 @@ const TrackOrder = ({ dashboardMode = false }) => {
     }
   }, []);
 
+  // Live updates: poll every 15s while a tracked order is on screen
+  useEffect(() => {
+    if (!searched || !orderNumber.trim()) return;
+    const interval = setInterval(() => {
+      fetch(`https://parampara-and-palms.onrender.com/api/track/${orderNumber.trim()}/`)
+        .then(res => (res.ok ? res.json() : []))
+        .then(data => { if (Array.isArray(data)) setTrackingData(data); })
+        .catch(() => {});
+    }, 15000);
+    return () => clearInterval(interval);
+  }, [searched, orderNumber]);
+
   // Trigger auto search routine if a path parameter arrives from the URL parameters stack
   useEffect(() => {
     if (orderNo) {

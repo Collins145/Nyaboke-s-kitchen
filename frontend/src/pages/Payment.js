@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import PublicLayout from '../components/PublicLayout';
 import { useNavigate } from 'react-router-dom';
 import { toast, ToastContainer } from 'react-toastify';
-import { FaCreditCard, FaLock, FaShieldAlt, FaMobileAlt, FaMoneyBillWave } from 'react-icons/fa';
+import { FaCreditCard, FaLock, FaShieldAlt, FaMobileAlt, FaMoneyBillWave, FaTag } from 'react-icons/fa';
 import { API_URL } from '../api';
 
 const Payment = () => {
@@ -19,6 +19,11 @@ const Payment = () => {
     const [cartTotal, setCartTotal] = useState(0);
     const [cartItemCount, setCartItemCount] = useState(0);
     const [isCartLoading, setIsCartLoading] = useState(true);
+    const [zones, setZones] = useState([]);
+    const [zoneId, setZoneId] = useState('');
+    const [couponInput, setCouponInput] = useState('');
+    const [couponDiscount, setCouponDiscount] = useState(0);
+    const [couponMsg, setCouponMsg] = useState('');
     const [cardDetails, setCardDetails] = useState({
         cardNumber: '',
         expiry: '',
@@ -49,7 +54,39 @@ const Payment = () => {
                 toast.error('Could not load your cart. Please try again.');
             })
             .finally(() => setIsCartLoading(false));
+
+        fetch(`${API_URL}/api/delivery-zones/`)
+            .then(res => res.json())
+            .then(data => setZones(Array.isArray(data) ? data : []))
+            .catch(() => setZones([]));
     }, [userId, navigate]);
+
+    const selectedZone = zones.find(z => String(z.id) === String(zoneId));
+    const deliveryFee = selectedZone ? parseFloat(selectedZone.fee) : 0;
+    const grandTotal = Math.max(cartTotal + deliveryFee - couponDiscount, 0);
+
+    const applyCoupon = async () => {
+        if (!couponInput.trim()) return;
+        try {
+            const res = await fetch(`${API_URL}/api/validate-coupon/`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ code: couponInput.trim(), subtotal: cartTotal }),
+            });
+            const data = await res.json();
+            if (res.ok) {
+                setCouponDiscount(parseFloat(data.discount));
+                setCouponMsg(`Coupon applied — you saved KSh ${parseFloat(data.discount).toFixed(2)}`);
+                toast.success('Coupon applied!');
+            } else {
+                setCouponDiscount(0);
+                setCouponMsg(data.message || 'Coupon could not be applied');
+                toast.error(data.message || 'Invalid coupon');
+            }
+        } catch {
+            setCouponMsg('Could not check coupon right now');
+        }
+    };
 
     const handleCardChange = (e) => {
         let { name, value } = e.target;
@@ -111,10 +148,11 @@ const Payment = () => {
                     body: JSON.stringify({
                         userID: userId,
                         address: address,
+                        zone_id: zoneId || null,
+                        coupon_code: couponDiscount > 0 ? couponInput.trim() : '',
                         paymentmode: paymentmode === 'upi' ? 'online' : paymentmode,
                         cardNumber: paymentmode === 'online' ? cardDetails.cardNumber : '',
                         expiry: paymentmode === 'online' ? cardDetails.expiry : '',
-                        cvv: paymentmode === 'online' ? cardDetails.cvv : '',
                     }),
                 });
 
@@ -238,6 +276,43 @@ const Payment = () => {
                                         value={address}
                                         onChange={(e) => setAddress(e.target.value)}
                                     ></textarea>
+
+                                    <label className='nk-step-label mt-3'>Delivery Zone</label>
+                                    <select
+                                        className='form-control nk-pay-input'
+                                        value={zoneId}
+                                        onChange={(e) => setZoneId(e.target.value)}
+                                    >
+                                        <option value=''>Select your area…</option>
+                                        {zones.map((z) => (
+                                            <option key={z.id} value={z.id}>
+                                                {z.name} — KSh {parseFloat(z.fee).toFixed(2)}
+                                            </option>
+                                        ))}
+                                    </select>
+                                    {zones.length === 0 && (
+                                        <div className='form-text text-muted small mt-1'>Standard delivery areas loading…</div>
+                                    )}
+
+                                    <label className='nk-step-label mt-3'>Coupon Code</label>
+                                    <div className='d-flex gap-2'>
+                                        <input
+                                            type='text'
+                                            className='form-control nk-pay-input'
+                                            placeholder='e.g. NYABOKE10'
+                                            value={couponInput}
+                                            onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
+                                        />
+                                        <button
+                                            type='button'
+                                            className='nk-btn-plain d-flex align-items-center px-3'
+                                            onClick={applyCoupon}
+                                            disabled={!couponInput.trim() || isCartLoading || cartItemCount === 0}
+                                        >
+                                            <FaTag className='me-1' /> Apply
+                                        </button>
+                                    </div>
+                                    {couponMsg && <div className='form-text small mt-1'>{couponMsg}</div>}
                                 </div>
 
                                 <hr className="nk-pay-divider" />
@@ -361,7 +436,7 @@ const Payment = () => {
                                 )}
 
                                 <button className='nk-btn-orange w-100 border-0 d-flex align-items-center justify-content-center py-3 mt-3' onClick={handlePlaceOrder} disabled={isCartLoading || cartItemCount === 0 || isProcessing || mpesaWaiting}>
-                                    <FaLock className="me-2" /> Pay Securely & Place Order{cartTotal > 0 ? ` · KSh ${cartTotal.toFixed(2)}` : ''}
+                                    <FaLock className="me-2" /> Pay Securely & Place Order{grandTotal > 0 ? ` · KSh ${grandTotal.toFixed(2)}` : ''}
                                 </button>
                             </div>
                         </div>
@@ -376,11 +451,17 @@ const Payment = () => {
                                 </div>
                                 <div className='nk-cart-summary-row'>
                                     <span>Delivery</span>
-                                    <span>Free</span>
+                                    <span>{deliveryFee > 0 ? `KSh ${deliveryFee.toFixed(2)}` : 'Free'}</span>
                                 </div>
+                                {couponDiscount > 0 && (
+                                    <div className='nk-cart-summary-row'>
+                                        <span>Coupon discount</span>
+                                        <span>- KSh {couponDiscount.toFixed(2)}</span>
+                                    </div>
+                                )}
                                 <div className='nk-cart-summary-total nk-cart-summary-row'>
                                     <span>Total</span>
-                                    <span>KSh {cartTotal.toFixed(2)}</span>
+                                    <span>KSh {grandTotal.toFixed(2)}</span>
                                 </div>
                                 <p className='small mt-3 mb-0' style={{ color: 'rgba(255,248,240,0.65)' }}>
                                     <FaLock className='me-1' /> Payments are processed securely via Safaricom M-PESA Daraja.

@@ -116,6 +116,7 @@ class OrderDetailsSerializer(serializers.ModelSerializer):
         model = OrderAddress
         fields = [
             'order_number', 'order_time', 'order_final_status', 'address',
+            'delivery_fee', 'discount_amount',
             'user_first_name', 'user_last_name', 'user_email', 'user_mobile_number',
             'total_price'
         ]

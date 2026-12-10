@@ -102,6 +102,12 @@ const AdminSidebar = () => {
                             <Link to="/manage-food" className={`nk-admin-sub-link ${location.pathname === '/manage-food' ? 'is-active' : ''}`}>
                                 <i className="fas fa-tasks me-2 small"></i>Manage Food
                             </Link>
+                            <Link to="/manage-zones" className={`nk-admin-sub-link ${location.pathname === '/manage-zones' ? 'is-active' : ''}`}>
+                                <i className="fas fa-truck me-2 small"></i>Delivery Zones
+                            </Link>
+                            <Link to="/manage-coupons" className={`nk-admin-sub-link ${location.pathname === '/manage-coupons' ? 'is-active' : ''}`}>
+                                <i className="fas fa-tags me-2 small"></i>Coupons
+                            </Link>
                         </div>
                     )}
 

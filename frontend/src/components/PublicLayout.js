@@ -3,7 +3,6 @@ import { Link, useNavigate } from 'react-router-dom';
 
 import {
   FaHeart,
-  FaHome,
   FaShoppingCart,
   FaSignInAlt,
   FaUserPlus,
@@ -13,9 +12,6 @@ import {
   FaUserCircle,
   FaCogs,
   FaSignOutAlt,
-  FaEnvelope,
-  FaInfoCircle,
-  FaConciergeBell
 } from 'react-icons/fa';
 
 import '../styles/Layout.css';
@@ -283,7 +279,6 @@ const PublicLayout = ({ children }) => {
                   to="/"
                 >
 
-                  <FaHome className="me-1"/>
                   Home
 
                 </Link>
@@ -302,7 +297,6 @@ const PublicLayout = ({ children }) => {
                   to="/about"
                 >
 
-                  <FaInfoCircle className="me-1"/>
                   About
 
                 </Link>
@@ -316,7 +310,6 @@ const PublicLayout = ({ children }) => {
                   to="/services"
                 >
 
-                  <FaConciergeBell className="me-1"/>
                   Services
 
                 </Link>
@@ -330,7 +323,6 @@ const PublicLayout = ({ children }) => {
                   to="/contact-us"
                 >
 
-                  <FaEnvelope className="me-1"/>
                   Contact Us
 
                 </Link>

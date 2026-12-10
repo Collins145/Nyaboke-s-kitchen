@@ -23,6 +23,9 @@ from rest_framework.exceptions import PermissionDenied
 from rest_framework import status
 from rest_framework.throttling import AnonRateThrottle
 from .permissions import IsAdminOrCustomerCancellation, IsAdminSuperuser
+from .notifications import notify_new_order, notify_order_status_change
+from .models import DeliveryZone, Coupon
+from .models import food as FoodModel
 
 
 class AdminLoginThrottle(AnonRateThrottle):
@@ -30,6 +33,27 @@ class AdminLoginThrottle(AnonRateThrottle):
 
     def get_rate(self):
         return '5/minute'
+
+
+class CustomerLoginThrottle(AnonRateThrottle):
+    scope = 'customer_login'
+
+    def get_rate(self):
+        return '10/minute'
+
+
+class RegisterThrottle(AnonRateThrottle):
+    scope = 'customer_register'
+
+    def get_rate(self):
+        return '5/hour'
+
+
+class ReviewWriteThrottle(AnonRateThrottle):
+    scope = 'review_write'
+
+    def get_rate(self):
+        return '10/hour'
 
 
 @ensure_csrf_cookie
@@ -122,7 +146,142 @@ def random_food_api(request):
     return Response(serializer.data)
 
 
+@api_view(['GET'])
+def featured_food_api(request):
+    """Dishes the admin has flagged as featured, for the home page."""
+    items = food.objects.filter(is_featured=True, is_available=True)[:9]
+    serializer = FoodSerializer(items, many=True)
+    return Response(serializer.data)
+
+
+@api_view(['PUT'])
+@permission_classes([IsAdminSuperuser])
+def toggle_featured_api(request, id):
+    """Admin toggles the home-page featured flag for a dish."""
+    try:
+        food_obj = food.objects.get(id=id)
+        food_obj.is_featured = not food_obj.is_featured
+        food_obj.save(update_fields=['is_featured'])
+        return Response({'message': f'{food_obj.item_name} featured flag set to {food_obj.is_featured}'}, status=200)
+    except food.DoesNotExist:
+        return Response({'message': 'Food item not found'}, status=404)
+
+
+@api_view(['GET', 'POST'])
+@permission_classes([IsAdminSuperuser])
+def manage_delivery_zones_api(request):
+    if request.method == 'GET':
+        zones = DeliveryZone.objects.all()
+        return Response([
+            {'id': z.id, 'name': z.name, 'fee': z.fee, 'is_active': z.is_active} for z in zones
+        ], status=200)
+    name = (request.data.get('name') or '').strip()
+    fee = request.data.get('fee') or 0
+    if not name:
+        return Response({'message': 'Zone name is required'}, status=400)
+    if DeliveryZone.objects.filter(name__iexact=name).exists():
+        return Response({'message': 'A zone with that name already exists'}, status=400)
+    zone = DeliveryZone.objects.create(name=name, fee=fee)
+    return Response({'message': 'Delivery zone created', 'id': zone.id}, status=201)
+
+
+@api_view(['PUT', 'DELETE'])
+@permission_classes([IsAdminSuperuser])
+def delivery_zone_details_api(request, id):
+    try:
+        zone = DeliveryZone.objects.get(id=id)
+    except DeliveryZone.DoesNotExist:
+        return Response({'message': 'Zone not found'}, status=404)
+    if request.method == 'DELETE':
+        zone.delete()
+        return Response({'message': 'Zone deleted'}, status=200)
+    if 'fee' in request.data:
+        zone.fee = request.data.get('fee')
+    if 'name' in request.data:
+        zone.name = request.data.get('name')
+    if 'is_active' in request.data:
+        zone.is_active = str(request.data.get('is_active')).lower() == 'true'
+    zone.save()
+    return Response({'message': 'Zone updated'}, status=200)
+
+
+@api_view(['GET', 'POST'])
+@permission_classes([IsAdminSuperuser])
+def manage_coupons_api(request):
+    if request.method == 'GET':
+        coupons = Coupon.objects.all()
+        return Response([
+            {
+                'id': c.id, 'code': c.code, 'discount_type': c.discount_type,
+                'discount_value': c.discount_value, 'min_order_amount': c.min_order_amount,
+                'expiry_date': c.expiry_date, 'usage_limit': c.usage_limit,
+                'times_used': c.times_used, 'is_active': c.is_active,
+            } for c in coupons
+        ], status=200)
+    code = (request.data.get('code') or '').strip().upper()
+    if not code:
+        return Response({'message': 'Coupon code is required'}, status=400)
+    if Coupon.objects.filter(code__iexact=code).exists():
+        return Response({'message': 'A coupon with that code already exists'}, status=400)
+    coupon = Coupon.objects.create(
+        code=code,
+        discount_type=request.data.get('discount_type') or 'percent',
+        discount_value=request.data.get('discount_value') or 0,
+        min_order_amount=request.data.get('min_order_amount') or 0,
+        expiry_date=request.data.get('expiry_date') or None,
+        usage_limit=request.data.get('usage_limit') or 0,
+    )
+    return Response({'message': f'Coupon {coupon.code} created'}, status=201)
+
+
+@api_view(['PUT', 'DELETE'])
+@permission_classes([IsAdminSuperuser])
+def coupon_details_api(request, id):
+    try:
+        coupon = Coupon.objects.get(id=id)
+    except Coupon.DoesNotExist:
+        return Response({'message': 'Coupon not found'}, status=404)
+    if request.method == 'DELETE':
+        coupon.delete()
+        return Response({'message': 'Coupon deleted'}, status=200)
+    for field in ['discount_type', 'discount_value', 'min_order_amount', 'expiry_date', 'usage_limit']:
+        if field in request.data:
+            setattr(coupon, field, request.data.get(field) or None)
+    if 'is_active' in request.data:
+        coupon.is_active = str(request.data.get('is_active')).lower() == 'true'
+    coupon.save()
+    return Response({'message': 'Coupon updated'}, status=200)
+
+
+@api_view(['GET'])
+def list_delivery_zones_api(request):
+    zones = DeliveryZone.objects.filter(is_active=True)
+    return Response([
+        {'id': z.id, 'name': z.name, 'fee': z.fee} for z in zones
+    ], status=200)
+
+
 @api_view(['POST'])
+def validate_coupon_api(request):
+    """Quick pre-checkout coupon validation so customers see the discount live."""
+    code = (request.data.get('code') or '').strip()
+    subtotal = request.data.get('subtotal') or 0
+    try:
+        subtotal = float(subtotal)
+    except (TypeError, ValueError):
+        subtotal = 0
+    coupon = Coupon.objects.filter(code__iexact=code).first()
+    if not coupon or not coupon.is_valid():
+        return Response({'message': 'Invalid or expired coupon code'}, status=400)
+    if subtotal < float(coupon.min_order_amount):
+        return Response({'message': f'Minimum order for this coupon is KSh {coupon.min_order_amount}'}, status=400)
+    discount = (subtotal * float(coupon.discount_value) / 100) if coupon.discount_type == 'percent' else float(coupon.discount_value)
+    discount = min(discount, subtotal)
+    return Response({'code': coupon.code, 'discount': round(discount, 2)}, status=200)
+
+
+@api_view(['POST'])
+@throttle_classes([RegisterThrottle])
 def register_user_api(request):
     # फ्रंटएंड के दोनों पॉसिबल Casing कीज़ ('Firstname'/'firstName') को एक्सेप्ट करने के लिए सेफ्टी चेक
     first_name = request.data.get('Firstname') or request.data.get('firstName') or request.data.get('first_name')
@@ -150,6 +309,7 @@ def register_user_api(request):
 # 🔐 2. यूज़र लॉगिन API (सुरक्षित और अपडेटेड)
 # ==========================================
 @api_view(['POST'])
+@throttle_classes([CustomerLoginThrottle])
 def login_user_api(request):
     # 'Emailcont' के साथ-साथ 'email' या 'identifier' को भी चेक करें ताकि रिक्वेस्ट मिस न हो
     identifier = request.data.get('Emailcont') or request.data.get('email') or request.data.get('identifier')
@@ -270,23 +430,60 @@ def place_order_api(request):
 
         order_number = make_uniqe_order_number()
         
+        # Delivery zone + fee (optional, falls back to free delivery)
+        zone_obj = None
+        delivery_fee = 0
+        zone_id = request.data.get('zone_id')
+        if zone_id:
+            zone_obj = DeliveryZone.objects.filter(id=zone_id, is_active=True).first()
+            if zone_obj:
+                delivery_fee = zone_obj.fee
+
+        # Coupon / discount (optional)
+        coupon_obj = None
+        discount_amount = 0
+        coupon_code = (request.data.get('coupon_code') or '').strip()
+        if coupon_code:
+            coupon_obj = Coupon.objects.filter(code__iexact=coupon_code).first()
+            if coupon_obj and coupon_obj.is_valid():
+                items_total = sum(item.food.price * item.quantity for item in cart_items.select_related('food'))
+                if items_total >= coupon_obj.min_order_amount:
+                    if coupon_obj.discount_type == 'percent':
+                        discount_amount = items_total * coupon_obj.discount_value / 100
+                    else:
+                        discount_amount = coupon_obj.discount_value
+                    discount_amount = min(discount_amount, items_total)
+                    coupon_obj.times_used += 1
+                    coupon_obj.save(update_fields=['times_used'])
+                else:
+                    coupon_obj = None
+            else:
+                coupon_obj = None
+
         # 1. Update cart items
         cart_items.update(order_number=order_number, is_order_placed=True)
-        
+
         OrderAddress.objects.create(
-            User_id = user_id, 
+            User_id = user_id,
             order_number = order_number,
-            address = address
+            address = address,
+            zone = zone_obj,
+            delivery_fee = delivery_fee,
+            discount_amount = discount_amount,
+            coupon = coupon_obj,
         )
-        
+
         PaymentDetail.objects.create(
             User_id = user_id, # Changed from user_id
             order_number = order_number,
             payment_mode = payment_mode,
             card_number = request.data.get('cardNumber') if payment_mode == 'online' else None,
             expiry_date = request.data.get('expiry') if payment_mode == 'online' else None,
-            cvv = request.data.get('cvv') if payment_mode == 'online' else None,
+            # CVV is never stored — security requirement
+            cvv = None,
         )
+
+        notify_new_order(order_number)
         
         return Response({"message": "Order Placed Successfully!", "order_no": order_number}, status=201)
             
@@ -344,6 +541,7 @@ def get_invoice_api(request, order_number):
         'address': address,
         'payment': payment,
         'grand_total': grand_total,
+        'invoice_grand_total': grand_total + (address.delivery_fee or 0) - (address.discount_amount or 0),
     })
 
 @api_view(['GET'])
@@ -483,6 +681,7 @@ def update_order_status_api(request):
             remark=remark,
             order_cancelled_by_user=False
         )
+        notify_order_status_change(order_num, new_status, user=address_record.User)
         return Response({"message": "Status updated successfully!"}, status=200)
     except OrderAddress.DoesNotExist:
         return Response({"error": "Order not found"}, status=404)
@@ -898,6 +1097,7 @@ def get_food_reviews_api(request, food_id):
 # B. नया रिव्यू जोड़ने के लिए (POST)
 @api_view(['POST'])
 @permission_classes([AllowAny])
+@throttle_classes([ReviewWriteThrottle])
 def add_review_api(request, food_id):
     try:
         user_id = request.data.get('user_id') or request.data.get('userId')

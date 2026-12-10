@@ -8,6 +8,15 @@ const Home = () => {
   const [weekPicks, setWeekPicks] = useState([]);
   const [weekPicksLoading, setWeekPicksLoading] = useState(true);
   const [festiveMode, setFestiveMode] = useState(false);
+  const [featured, setFeatured] = useState([]);
+
+  // Featured dishes picked by the kitchen (admin-toggleable in the dashboard)
+  useEffect(() => {
+    fetch("https://parampara-and-palms.onrender.com/api/featured-food/")
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data) => setFeatured(Array.isArray(data) ? data.slice(0, 6) : []))
+      .catch(() => setFeatured([]));
+  }, []);
 
   // Weekly "Popular this week" dishes from TheMealDB (free API, no key needed)
   // Lineup rotates by ISO week number so the same set shows all week,
@@ -198,6 +207,41 @@ const Home = () => {
           </div>
         </div>
       </section>
+
+      {/* Featured dishes — hand-picked by the kitchen */}
+      {featured.length > 0 && (
+        <section className="nk-craving" style={{ background: "#fff" }}>
+          <div className="container">
+            <div className="nk-craving-head">
+              <span className="nk-craving-badge">⭐ Kitchen favourites</span>
+              <h2>Featured right now at Nyaboke's</h2>
+              <p>
+                Hand-picked by our kitchen — these are flying off the stove.
+              </p>
+            </div>
+            <div className="nk-craving-cards">
+              {featured.map((dish) => (
+                <div className="nk-craving-card" key={dish.id}>
+                  <img
+                    src={
+                      dish.image?.startsWith("http")
+                        ? dish.image
+                        : `https://parampara-and-palms.onrender.com${dish.image}`
+                    }
+                    alt={dish.item_name}
+                    loading="lazy"
+                  />
+                  <div className="nk-craving-card-body">
+                    <h5>{dish.item_name}</h5>
+                    <p>{dish.description}</p>
+                    <span className="nk-craving-price">KSh {dish.price}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* Weekly picks section */}
       <section className="nk-craving">

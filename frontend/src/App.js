@@ -42,6 +42,8 @@ import About from './pages/About';
 import Services from './pages/Services';
 import ManageReviews from './pages/ManageReviews';
 import AdminRoute from './components/AdminRoute';
+import ManageZones from './pages/ManageZones';
+import ManageCoupons from './pages/ManageCoupons';
 import { API_URL } from './api';
 function App() {
   const previousApiUrl = localStorage.getItem('userApiUrl');
@@ -73,6 +75,8 @@ function App() {
           <Route path='/edit-category/:id' element={<EditCategory/>}/>
           <Route path='/add-food' element={<AddFood/>}/>
           <Route path='/manage-food' element={<ManageFood/>}/>
+          <Route path='/manage-zones' element={<ManageZones/>}/>
+          <Route path='/manage-coupons' element={<ManageCoupons/>}/>
           <Route path='/confirmed' element={<Confirm/>}/>
           <Route path='/not-confirmed' element={<NotConfirm/>}/>
           <Route path='/pickup' element={<Pickup/>}/>
