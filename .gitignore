@@ -2,3 +2,8 @@ cookies.txt
 *.log
 __pycache__/
 *.py[cod]
+/screenshot/admin-dashboard.png
+/screenshot/cart.png
+/screenshot/home.png
+/screenshot/menu.png
+/screenshot/order-tracking.png
