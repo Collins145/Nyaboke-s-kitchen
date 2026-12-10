@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import PublicLayout from '../components/PublicLayout';
+import UserDashboardLayout from '../components/UserDashboardLayout';
 import { useNavigate } from 'react-router-dom';
 import { toast, ToastContainer } from 'react-toastify';
 import { FaCreditCard, FaLock, FaShieldAlt, FaMobileAlt, FaMoneyBillWave, FaTag } from 'react-icons/fa';
@@ -229,7 +229,7 @@ const Payment = () => {
     };
 
     return (
-        <PublicLayout>
+        <UserDashboardLayout>
             <ToastContainer position="top-right" autoClose={3000} />
 
             {/* Gateway Processing Modal Overlay */}
@@ -471,7 +471,7 @@ const Payment = () => {
                     </div>
                 </div>
             </div>
-        </PublicLayout>
+        </UserDashboardLayout>
     );
 }
 

@@ -1,7 +1,13 @@
-# M-PESA STK Push — How to run the first real test
+# M-PESA STK Push — Sandbox tests and live prompts
 
-Everything is built and migrated. To actually fire a prompt at your phone you
-need to fill in values only you have access to. Three things:
+The app supports M-PESA Express (STK Push). Sandbox requests are for API
+simulation; they should not be expected to send a real payment prompt to a
+customer's phone. Safaricom describes sandbox as a way to simulate API
+integrations in the [Daraja developer portal](https://developer.safaricom.co.ke/).
+
+To send a real STK prompt, the backend must use approved production Daraja
+credentials and a publicly reachable callback URL. Keep all credentials
+private; never commit them or share them in chat.
 
 ## 1. Django secret key
 
@@ -15,20 +21,22 @@ python -c "from django.core.management.utils import get_random_secret_key; print
 Keep the generated value private and do not commit it. The app will not start
 without this setting.
 
-## 2. Daraja credentials (from the "nyaboke" app on developer.safaricom.co.ke)
+## 2. Daraja credentials
 
 Add to a `.env` file in `backend/` (or your system environment variables):
 
 ```
 MPESA_CONSUMER_KEY=...
 MPESA_CONSUMER_SECRET=...
-MPESA_SHORTCODE=174379            # sandbox test shortcode, or your live one
-MPESA_PASSKEY=...                 # Lipa na M-PESA Online passkey
-MPESA_ENV=sandbox
+MPESA_SHORTCODE=...               # sandbox shortcode for simulation; production shortcode for live
+MPESA_PASSKEY=...                 # matching Lipa na M-PESA Online passkey
+MPESA_ENV=sandbox                 # use production only with approved live credentials
 ```
 
-Get them from: Daraja dashboard → your app "nyaboke" → the sandbox credentials
-block (consumer key/secret) and the "Lipa na M-PESA Online" section (passkey).
+Use sandbox credentials to test request/response behavior with Daraja's
+simulation tools. A real prompt requires `MPESA_ENV=production`, the production
+consumer key/secret, a production shortcode and its matching passkey, and an
+M-PESA Express service enabled for that shortcode.
 
 ## 3. A public URL for the callback (Safaricom can't reach localhost)
 
@@ -45,14 +53,15 @@ token from the dashboard, then run the command it shows, e.g.:
 ngrok config add-authtoken <token>
 ```
 
-Copy the https URL it gives you (e.g. `https://abc123.ngrok-free.app`) and add:
+Copy the HTTPS URL it gives you (e.g. `https://abc123.ngrok-free.app`) and set:
 
 ```
 MPESA_CALLBACK_URL=https://abc123.ngrok-free.app/api/mpesa/callback/
 ```
 
-to the same `.env` — ngrok's URL changes each restart, so update this line each
-time you restart the tunnel unless you have a paid static domain.
+in the same `.env`. Replace any placeholder callback URL with this real public
+address. The callback endpoint must be reachable by Safaricom; update the
+setting whenever a temporary ngrok URL changes.
 
 ## 4. Run everything
 
@@ -81,14 +90,18 @@ Terminal 2 — ngrok tunnel (keep it open):
 ngrok http 8000
 ```
 
-Terminal 3 — fire the test push at your phone:
+For sandbox testing, use the Daraja portal's API simulation tools. Running the
+script below sends a sandbox request and polls its status; it does not guarantee
+a prompt will arrive on a real phone:
 
 ```
 python test_stk.py 07XXXXXXXX 1
 ```
 
-Your phone should get an M-PESA prompt. Enter your PIN; the script polls and
-prints `success` with the receipt number once Safaricom calls the callback.
+For a live prompt, first set the approved production credentials and callback
+URL above, then run the app with `MPESA_ENV=production`. A production STK Push
+can request a real payment from the entered phone, so only test with the
+account holder's knowledge and authorization.
 
 ## Live deployment (Render)
 

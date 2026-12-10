@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import PublicLayout from '../components/PublicLayout';
+import UserDashboardLayout from '../components/UserDashboardLayout';
 import { Link } from 'react-router-dom';
 import { getMenuPhoto } from '../menuImages';
 import { API_URL } from '../api';
@@ -89,13 +89,13 @@ const FoodList = () => {
 
     if (loading) {
         return (
-            <PublicLayout>
+            <UserDashboardLayout>
                 <div className="d-flex justify-content-center align-items-center" style={{ minHeight: '60vh' }}>
                     <div className="spinner-border text-dark" role="status">
                         <span className="visually-hidden">Loading Menu...</span>
                     </div>
                 </div>
-            </PublicLayout>
+            </UserDashboardLayout>
         );
     }
 
@@ -109,7 +109,7 @@ const FoodList = () => {
     const totalPages = Math.ceil(filteredDishes.length / itemsPerPage); //[cite: 2]
 
     return (
-        <PublicLayout>
+        <UserDashboardLayout>
             {/* INJECT SAFE HOVER TRANSITION AND SLIDE OVERLAY CLASSES SEAMLESSLY */}
             <style>
                 {`
@@ -369,7 +369,7 @@ const FoodList = () => {
                     
                 </div>
             </section>
-        </PublicLayout>
+        </UserDashboardLayout>
     );
 };
 
