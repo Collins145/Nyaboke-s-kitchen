@@ -6,6 +6,22 @@ staff manage menu items and orders through a protected admin area.
 
 **Live demo:** No Nyaboke's Kitchen demo URL is currently configured.
 
+## Screenshots
+
+### Homepage
+
+![Nyaboke's Kitchen homepage](screenshot/nyaboke-home.png)
+
+### How ordering works
+
+![The three ordering steps](screenshot/nyaboke-ordering.png)
+
+### Cart and checkout
+
+![Empty shopping cart](cart_page.png)
+
+![Checkout and payment options](payment_page.png)
+
 ## Features
 
 ### Customers
