@@ -85,6 +85,12 @@ const Login = () => {
                                     placeholder='Enter password' 
                                     required 
                                 />
+                                <Link
+                                    to="/forgot-password"
+                                    className="d-block text-end mt-2 nk-auth-register-link"
+                                >
+                                    Forgot password?
+                                </Link>
                             </div>
                             <div className='d-flex align-items-center mt-3'>
                                 <button type="submit" className='btn btn-success px-4 nk-brand-button'>

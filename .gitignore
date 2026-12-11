@@ -7,3 +7,10 @@ __pycache__/
 /screenshot/home.png
 /screenshot/menu.png
 /screenshot/order-tracking.png
+srv_out.txt
+srv_err.txt
+fe_out.txt
+fe_err.txt
+fe_out2.txt
+fe_err2.txt
+fe_run.txt

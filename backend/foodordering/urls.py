@@ -24,6 +24,8 @@ urlpatterns = [
     path('manage-coupons/<int:id>/', coupon_details_api),
     path('register/', register_user_api),
     path('login/', login_user_api),
+    path('password-reset/request/', request_password_reset_api),
+    path('password-reset/confirm/', confirm_password_reset_api),
     path('foods/<int:id>', food_detail_api),
     path('cart/add/', add_to_cart_api),
     path('cart/<int:user_id>/', get_cart_item_api),

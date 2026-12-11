@@ -14,6 +14,7 @@ const FoodList = () => {
     const [selectedCategory, setSelectedCategory] = useState("all");
     const [priceSort, setPriceSort] = useState("default");
     const [priceRangeFilter, setPriceRangeFilter] = useState("all");
+    const [mealTypeFilter, setMealTypeFilter] = useState("all");
 
     // Pagination State Controls
     const [currentPage, setCurrentPage] = useState(1);
@@ -41,7 +42,7 @@ const FoodList = () => {
     // Reset back to page 1 automatically whenever any filter shifts[cite: 2]
     useEffect(() => {
         setCurrentPage(1);
-    }, [searchTerm, selectedCategory, priceSort, priceRangeFilter]);
+    }, [searchTerm, selectedCategory, priceSort, priceRangeFilter, mealTypeFilter]);
 
     const getFilteredAndSortedFoods = () => {
         let output = [...foods];
@@ -62,7 +63,14 @@ const FoodList = () => {
             );
         }
 
-        // 3. Price Bracket Dropdown
+        // 3. Meal Type Filter (Breakfast / Lunch / Dinner)
+        if (mealTypeFilter !== "all") {
+            output = output.filter(dish =>
+                (dish.meal_type || 'lunch').toLowerCase() === mealTypeFilter
+            );
+        }
+
+        // 4. Price Bracket Dropdown
         if (priceRangeFilter !== "all") {
             output = output.filter(dish => {
                 const price = parseFloat(dish.price || 0);
@@ -73,7 +81,7 @@ const FoodList = () => {
             });
         }
 
-        // 4. Sort By Price Dropdown
+        // 5. Sort By Price Dropdown
        if (priceSort === "lowToHigh") {
             output.sort((a, b) => parseFloat(a.price || 0) - parseFloat(b.price || 0));
         } else if (priceSort === "highToLow") {
@@ -226,6 +234,26 @@ const FoodList = () => {
                 </div>
                 <div className='container'>
                     
+                    {/* --- MEAL TYPE QUICK FILTER TABS --- */}
+                    <div className="d-flex flex-wrap justify-content-center gap-2 mb-4">
+                        {[{ key: 'all', label: 'All Meals', icon: 'fa-utensils' },
+                          { key: 'breakfast', label: 'Breakfast', icon: 'fa-mug-hot' },
+                          { key: 'lunch', label: 'Lunch', icon: 'fa-drumstick-bite' },
+                          { key: 'dinner', label: 'Dinner', icon: 'fa-moon' }].map(tab => (
+                            <button
+                                key={tab.key}
+                                type="button"
+                                onClick={() => setMealTypeFilter(tab.key)}
+                                className="btn rounded-pill px-4 fw-bold"
+                                style={mealTypeFilter === tab.key
+                                    ? { backgroundColor: '#14213d', color: '#fff', borderColor: '#14213d' }
+                                    : { backgroundColor: '#fff', color: '#14213d', borderColor: 'rgba(20,33,61,0.25)' }}
+                            >
+                                <i className={`fas ${tab.icon} me-2`}></i>{tab.label}
+                            </button>
+                        ))}
+                    </div>
+
                     {/* --- MULTI-DROPDOWN FILTER BAR --- */}
                     <div className="card border-0 shadow-sm p-4 mb-5 bg-white" style={{ borderRadius: '18px' }}>
                         <div className="row g-3 align-items-end">
@@ -322,7 +350,12 @@ const FoodList = () => {
                                             <div>
                                                 <div className="d-flex justify-content-between align-items-start mb-2">
                                                     <h5 className='card-title fw-bold text-dark mb-0'>{food.item_name || food.name}</h5>
-                                                    <span className="badge bg-light text-secondary border border-light small font-monospace">{food.category_name || "Gourmet"}</span>
+                                                    <div className="d-flex flex-column align-items-end gap-1">
+                                                        <span className="badge bg-light text-secondary border border-light small font-monospace">{food.category_name || "Gourmet"}</span>
+                                                        <span className="badge small text-uppercase" style={{ backgroundColor: '#fca311', color: '#14213d' }}>
+                                                            {food.meal_type || 'lunch'}
+                                                        </span>
+                                                    </div>
                                                 </div>
                                             </div>
                                             

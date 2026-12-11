@@ -46,7 +46,7 @@ class FoodSerializer(serializers.ModelSerializer):
     is_available = serializers.BooleanField(required=False, default=True)
     class Meta:
         model = food
-        fields = ['id', 'category','category_name', 'item_name', 'description', 'quantity', 'price', 'image', 'is_available', 'creation_date']   
+        fields = ['id', 'category','category_name', 'item_name', 'meal_type', 'description', 'quantity', 'price', 'image', 'is_available', 'creation_date']   
 
 class CartOrderSerializer(serializers.ModelSerializer):
     food = FoodSerializer()

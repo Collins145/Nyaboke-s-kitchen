@@ -11,6 +11,8 @@ import ManageFood from './pages/ManageFood';
 import SearchPage from './pages/SearchPage';
 import Register from './components/Register';
 import Login from './components/Login';
+import ForgotPassword from './components/ForgotPassword';
+import ResetPassword from './components/ResetPassword';
 import FoodDetail from './pages/FoodDetail';
 import Cart from './pages/Cart';
 import Payment from './pages/Payment';  
@@ -95,6 +97,8 @@ function App() {
         <Route path='/dashboard' element={<UserDashboard/>}/>
         <Route path='/register' element={<Register/>}/>
         <Route path='/login' element={<Login/>}/>
+        <Route path='/forgot-password' element={<ForgotPassword/>}/>
+        <Route path='/reset-password' element={<ResetPassword/>}/>
         <Route path='/food/:id' element={<FoodDetail/>}/>
         <Route path='/cart' element={<Cart/>}/>
         <Route path='/payment' element={<Payment/>}/>

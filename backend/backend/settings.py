@@ -152,6 +152,9 @@ else:
     EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "orders@nyabokeskitchen.com")
 ADMIN_EMAIL = os.environ.get("ADMIN_EMAIL", "kitchen@nyabokeskitchen.com")
+PASSWORD_RESET_URL = os.environ.get("PASSWORD_RESET_URL")
+if DEBUG and not PASSWORD_RESET_URL:
+    PASSWORD_RESET_URL = "http://localhost:3000/reset-password"
 
 
 # Internationalization
@@ -189,5 +192,7 @@ REST_FRAMEWORK = {
         'review_write': '10/hour',
         'contact': '5/hour',
         'admin_login': '5/minute',
+        'password_reset_request': '3/hour',
+        'password_reset_confirm': '10/minute',
     },
 }

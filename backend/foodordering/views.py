@@ -1,5 +1,16 @@
+import binascii
+import logging
 from random import random
+from smtplib import SMTPException
+from urllib.parse import urlencode
 import traceback
+from django.conf import settings
+from django.core.exceptions import ValidationError
+from django.core.mail import send_mail
+from django.contrib.auth.tokens import PasswordResetTokenGenerator
+from django.contrib.auth.password_validation import validate_password
+from django.utils.encoding import force_bytes, force_str
+from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
 from django.shortcuts import render
 from django.contrib.auth import authenticate, login, logout
 from django.views.decorators.csrf import ensure_csrf_cookie
@@ -28,6 +39,17 @@ from .models import DeliveryZone, Coupon
 from .models import food as FoodModel
 
 
+logger = logging.getLogger(__name__)
+
+
+class CustomerPasswordResetTokenGenerator(PasswordResetTokenGenerator):
+    def _make_hash_value(self, user, timestamp):
+        return f'{user.pk}{user.password}{user.email}{timestamp}'
+
+
+customer_password_reset_token_generator = CustomerPasswordResetTokenGenerator()
+
+
 class AdminLoginThrottle(AnonRateThrottle):
     scope = 'admin_login'
 
@@ -47,6 +69,20 @@ class RegisterThrottle(AnonRateThrottle):
 
     def get_rate(self):
         return '5/hour'
+
+
+class PasswordResetRequestThrottle(AnonRateThrottle):
+    scope = 'password_reset_request'
+
+    def get_rate(self):
+        return '3/hour'
+
+
+class PasswordResetConfirmThrottle(AnonRateThrottle):
+    scope = 'password_reset_confirm'
+
+    def get_rate(self):
+        return '10/minute'
 
 
 class ReviewWriteThrottle(AnonRateThrottle):
@@ -338,6 +374,135 @@ def login_user_api(request):
         )
     except Exception as e:
         return Response({'message': f'An error occurred: {str(e)}'}, status=500)
+
+
+@api_view(['POST'])
+@permission_classes([AllowAny])
+@throttle_classes([PasswordResetRequestThrottle])
+def request_password_reset_api(request):
+    email = request.data.get('email')
+    if not isinstance(email, str) or not email.strip():
+        return Response(
+            {'message': 'Enter the email address used for your account.'},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    if not settings.PASSWORD_RESET_URL:
+        logger.error('PASSWORD_RESET_URL is not configured; password reset is unavailable.')
+        return Response(
+            {'message': 'Password reset is temporarily unavailable.'},
+            status=status.HTTP_503_SERVICE_UNAVAILABLE,
+        )
+    if not settings.DEBUG and not settings.PASSWORD_RESET_URL.startswith('https://'):
+        logger.error('A public HTTPS PASSWORD_RESET_URL is required in production.')
+        return Response(
+            {'message': 'Password reset is temporarily unavailable.'},
+            status=status.HTTP_503_SERVICE_UNAVAILABLE,
+        )
+    if (
+        not settings.DEBUG
+        and settings.EMAIL_BACKEND == 'django.core.mail.backends.console.EmailBackend'
+    ):
+        logger.error('A production email backend is required for password reset.')
+        return Response(
+            {'message': 'Password reset is temporarily unavailable.'},
+            status=status.HTTP_503_SERVICE_UNAVAILABLE,
+        )
+
+    user = User.objects.filter(email__iexact=email.strip()).first()
+    if user:
+        uid = urlsafe_base64_encode(force_bytes(user.pk))
+        token = customer_password_reset_token_generator.make_token(user)
+        reset_url = (
+            f'{settings.PASSWORD_RESET_URL}?'
+            f'{urlencode({"uid": uid, "token": token})}'
+        )
+        try:
+            sent_count = send_mail(
+                'Reset your Nyaboke’s Kitchen password',
+                (
+                    'Use the link below to choose a new password. '
+                    'This link expires after the configured password-reset '
+                    'timeout and can only be used once.\n\n'
+                    f'{reset_url}\n\n'
+                    'If you did not request this, you can ignore this email.'
+                ),
+                settings.DEFAULT_FROM_EMAIL,
+                [user.email],
+                fail_silently=False,
+            )
+        except (SMTPException, OSError):
+            logger.exception('Could not send a customer password reset email.')
+            return Response(
+                {'message': 'Unable to send a password reset email right now.'},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+
+        if sent_count != 1:
+            logger.error('Password reset email was not accepted by the email backend.')
+            return Response(
+                {'message': 'Unable to send a password reset email right now.'},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+
+    return Response(
+        {
+            'message': (
+                'If an account exists for that email, a password reset link '
+                'will be sent shortly.'
+            )
+        },
+        status=status.HTTP_200_OK,
+    )
+
+
+@api_view(['POST'])
+@permission_classes([AllowAny])
+@throttle_classes([PasswordResetConfirmThrottle])
+def confirm_password_reset_api(request):
+    uid = request.data.get('uid')
+    token = request.data.get('token')
+    new_password = request.data.get('new_password')
+    if not isinstance(uid, str) or not uid or not isinstance(token, str) or not token:
+        return Response(
+            {'message': 'A valid reset token is required.'},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+    if not isinstance(new_password, str) or not new_password:
+        return Response(
+            {'message': 'Enter a new password.'},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    try:
+        user_id = force_str(urlsafe_base64_decode(uid))
+        user = User.objects.filter(pk=user_id).first()
+    except (binascii.Error, TypeError, ValueError, UnicodeDecodeError):
+        return Response(
+            {'message': 'This password reset link is invalid or has expired.'},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    if user is None or not customer_password_reset_token_generator.check_token(user, token):
+        return Response(
+            {'message': 'This password reset link is invalid or has expired.'},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    try:
+        validate_password(new_password)
+    except ValidationError as error:
+        return Response(
+            {'message': ' '.join(error.messages)},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    user.password = make_password(new_password)
+    user.save(update_fields=['password'])
+    return Response(
+        {'message': 'Your password has been reset. You can now sign in.'},
+        status=status.HTTP_200_OK,
+    )
 
 
 

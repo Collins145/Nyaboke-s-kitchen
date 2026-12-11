@@ -11,6 +11,7 @@ const AddFood = () => {
     const [categories, setCategories] = useState([])
         const [formData, setFormData] = useState({
         category: '',
+        meal_type: 'lunch',
         item_name: '',
         description: '', 
         quantity: '',   
@@ -46,6 +47,7 @@ const AddFood = () => {
             e.preventDefault(); 
             const result = new FormData();
             result.append('category', formData.category);
+            result.append('meal_type', formData.meal_type);
             result.append('item_name', formData.item_name);
             result.append('description', formData.description);
             result.append('quantity', formData.quantity);
@@ -97,6 +99,15 @@ const AddFood = () => {
                                  {categories.map((cat) => (
                                     <option key={cat.id} value={cat.id}>{cat.category_name}</option>
                                  ))}
+                                </select>
+                            </div>
+
+                            <div className='mb-3'>
+                                <label  className='form-label'>Meal Type</label>
+                                <select name='meal_type' className='form-select' value={formData.meal_type} onChange={handleChange}>
+                                    <option value='breakfast'>Breakfast</option>
+                                    <option value='lunch'>Lunch</option>
+                                    <option value='dinner'>Dinner</option>
                                 </select>
                             </div>
 

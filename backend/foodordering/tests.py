@@ -1,5 +1,10 @@
+from urllib.parse import parse_qs, urlparse
+from unittest.mock import patch
+
 from django.test import TestCase
 from django.contrib.auth.models import User
+from django.contrib.auth.hashers import check_password, make_password
+from django.test import override_settings
 from .models import ContactMessage, User as Customer, cart, category, food
 
 
@@ -276,3 +281,97 @@ class ContactMessageApiTests(TestCase):
 
         self.assertEqual(response.status_code, 429)
         self.assertEqual(ContactMessage.objects.count(), 5)
+
+
+@override_settings(PASSWORD_RESET_URL='https://app.example/reset-password')
+class PasswordResetApiTests(TestCase):
+    def setUp(self):
+        from django.core.cache import cache
+
+        cache.clear()
+        self.customer = Customer.objects.create(
+            first_name='Test',
+            last_name='Customer',
+            email='customer@example.com',
+            mobile_number='0712345678',
+            password=make_password('Old-password-2026!'),
+        )
+
+    def post_reset_request(self, email):
+        return self.client.post(
+            '/api/password-reset/request/',
+            {'email': email},
+            content_type='application/json',
+        )
+
+    def test_reset_request_sends_a_link_and_does_not_disclose_unknown_accounts(self):
+        with patch('foodordering.views.send_mail', return_value=1) as send_reset_email:
+            known_response = self.post_reset_request('customer@example.com')
+            unknown_response = self.post_reset_request('missing@example.com')
+
+        self.assertEqual(known_response.status_code, 200)
+        self.assertEqual(unknown_response.status_code, 200)
+        self.assertEqual(
+            known_response.json()['message'],
+            unknown_response.json()['message'],
+        )
+        send_reset_email.assert_called_once()
+        self.assertEqual(
+            send_reset_email.call_args.args[3],
+            ['customer@example.com'],
+        )
+        self.assertIn(
+            'https://app.example/reset-password?',
+            send_reset_email.call_args.args[1],
+        )
+
+    def test_reset_changes_password_and_invalidates_the_link(self):
+        with patch('foodordering.views.send_mail', return_value=1) as send_reset_email:
+            self.post_reset_request('customer@example.com')
+        reset_url = next(
+            line for line in send_reset_email.call_args.args[1].splitlines()
+            if line.startswith('https://app.example/reset-password?')
+        )
+        query = parse_qs(urlparse(reset_url).query)
+        reset_data = {
+            'uid': query['uid'][0],
+            'token': query['token'][0],
+            'new_password': 'Saffron-Mango-2026!',
+        }
+
+        weak_password_response = self.client.post(
+            '/api/password-reset/confirm/',
+            {**reset_data, 'new_password': '123'},
+            content_type='application/json',
+        )
+        reset_response = self.client.post(
+            '/api/password-reset/confirm/',
+            reset_data,
+            content_type='application/json',
+        )
+        replay_response = self.client.post(
+            '/api/password-reset/confirm/',
+            reset_data,
+            content_type='application/json',
+        )
+
+        self.assertEqual(weak_password_response.status_code, 400)
+        self.assertEqual(reset_response.status_code, 200)
+        self.assertTrue(
+            check_password(
+                'Saffron-Mango-2026!',
+                Customer.objects.get(pk=self.customer.pk).password,
+            )
+        )
+        self.assertEqual(replay_response.status_code, 400)
+
+    @override_settings(
+        DEBUG=False,
+        PASSWORD_RESET_URL='http://app.example/reset-password',
+    )
+    def test_production_rejects_an_insecure_reset_url(self):
+        with patch('foodordering.views.send_mail', return_value=1) as send_reset_email:
+            response = self.post_reset_request('customer@example.com')
+
+        self.assertEqual(response.status_code, 503)
+        send_reset_email.assert_not_called()

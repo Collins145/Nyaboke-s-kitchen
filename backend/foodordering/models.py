@@ -20,7 +20,13 @@ class category(models.Model):
         return self.category_name
     
 class food(models.Model):
+    MEAL_TYPES = [
+        ('breakfast', 'Breakfast'),
+        ('lunch', 'Lunch'),
+        ('dinner', 'Dinner'),
+    ]
     item_name = models.CharField(max_length=100)
+    meal_type = models.CharField(max_length=20, choices=MEAL_TYPES, default='lunch')
     category = models.ForeignKey(category, on_delete=models.CASCADE)
     price = models.DecimalField(max_digits=10, decimal_places=2)
     description = models.TextField(max_length=500,null=True, blank=True)

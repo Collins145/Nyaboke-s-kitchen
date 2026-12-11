@@ -52,7 +52,7 @@ full-resolution version.
 
 ### Customers
 
-- Register, sign in, and manage a profile
+- Register, sign in, recover a password by email, and manage a profile
 - Browse, search, and view food items
 - Add items to a cart and wishlist
 - Place orders and review order history
@@ -118,3 +118,12 @@ The development frontend is available at `http://localhost:3000`. Keep
 `DJANGO_SECRET_KEY` private; it is required by the backend and must not be
 committed. For M-PESA credentials and callback setup, see
 [backend/MPESA_SETUP.md](backend/MPESA_SETUP.md).
+
+### Password-reset email
+
+In local development, reset emails are printed in the backend console. For a
+deployed app, configure the SMTP environment variables `EMAIL_HOST`,
+`EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, and `EMAIL_USE_TLS`,
+then set `DEFAULT_FROM_EMAIL` and `PASSWORD_RESET_URL` to the public frontend
+reset page (for example, `https://your-site.example/reset-password`). Keep mail
+credentials private.
