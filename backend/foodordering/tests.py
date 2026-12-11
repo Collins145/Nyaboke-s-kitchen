@@ -375,3 +375,59 @@ class PasswordResetApiTests(TestCase):
 
         self.assertEqual(response.status_code, 503)
         send_reset_email.assert_not_called()
+
+
+class ChatbotApiTests(TestCase):
+    def post_message(self, message):
+        return self.client.post(
+            '/api/chatbot/',
+            {'message': message},
+            content_type='application/json',
+        )
+
+    def test_general_inquiry_returns_details_about_nyabokes_kitchen(self):
+        response = self.post_message("Tell me about Nyaboke's Kitchen")
+
+        self.assertEqual(response.status_code, 200)
+        reply = response.json()['reply']
+        self.assertIn("Nyaboke's Kitchen", reply)
+        self.assertIn('home-style Kenyan meals', reply)
+        self.assertIn('catering', reply)
+        self.assertIn('8:00 AM to 10:00 PM', reply)
+
+    def test_catering_inquiry_links_to_contact_page(self):
+        response = self.post_message('Do you cater weddings?')
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('catering', response.json()['reply'].lower())
+        self.assertEqual(response.json()['redirect'], 'contact')
+
+    def test_menu_inquiry_uses_nyabokes_brand_and_ksh_prices(self):
+        meal_category = category.objects.create(category_name='Kenyan Classics')
+        food.objects.create(
+            item_name='Ugali and Sukuma',
+            category=meal_category,
+            price='250.00',
+            image='food_images/kenyan_1.jpg',
+            quantity='1 plate',
+        )
+
+        response = self.post_message('Show me the menu')
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("Nyaboke's Kitchen", response.json()['reply'])
+        self.assertIn('KSh 250.00', response.json()['reply'])
+        self.assertNotIn('₹', response.json()['reply'])
+        self.assertEqual(response.json()['redirect'], 'menu')
+
+    def test_empty_inquiry_returns_a_validation_message(self):
+        response = self.post_message('  ')
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn('Please type a question', response.json()['reply'])
+
+    def test_cart_request_is_not_mistaken_for_opening_hours(self):
+        response = self.post_message('Open my cart')
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()['redirect'], 'cart')

@@ -1430,196 +1430,149 @@ from .models import food, category
 
 
 class ChatbotView(APIView):
-
-
-    def post(self,request):
-
-
-        message = request.data.get(
-            "message",
-            ""
-        ).lower()
-
-
-
-        # MENU
-
-        if "menu" in message or "food" in message:
-
-
-
-            reply = (
-                "🍽️ Welcome to Parampara & Palms!\n\n"
-                "Our restaurant offers delicious dishes "
-                "from different categories.\n\n"
+    def post(self, request):
+        message = request.data.get("message", "")
+        if not isinstance(message, str) or not message.strip():
+            return Response(
+                {"reply": "Please type a question and I'll be happy to help."},
+                status=status.HTTP_400_BAD_REQUEST,
             )
 
+        message = message.strip().lower()
 
+        if any(term in message for term in (
+            "opening hours",
+            "opening time",
+            "opening times",
+            "business hours",
+            "what time",
+            "when do you open",
+            "when are you open",
+            "when you are open",
+            "are you open",
+            "open today",
+            "hours",
+        )):
+            return Response({
+                "reply": (
+                    "Nyaboke's Kitchen is open every day, Monday to Sunday, "
+                    "from 8:00 AM to 10:00 PM. What would you like to know "
+                    "about our menu or services?"
+                ),
+            })
 
-            cats = category.objects.all()[:3]
+        if any(term in message for term in ("contact", "phone", "email", "address", "location")):
+            return Response({
+                "reply": (
+                    "For contact details and enquiries, please use the "
+                    "Contact Us page and send our team a message."
+                ),
+                "redirect": "contact",
+            })
 
+        if any(term in message for term in ("catering", "event", "wedding", "party")):
+            return Response({
+                "reply": (
+                    "Nyaboke's Kitchen offers catering for weddings, parties, "
+                    "meetings and family gatherings. Contact us with your date, "
+                    "guest count and preferences for a custom quote."
+                ),
+                "redirect": "contact",
+            })
 
+        if any(term in message for term in ("meal plan", "subscription", "weekly", "monthly")):
+            return Response({
+                "reply": (
+                    "We offer daily, weekly and monthly meal plans, including "
+                    "office and family packages. Contact us to discuss a plan "
+                    "that suits you."
+                ),
+                "redirect": "contact",
+            })
 
-            for cat in cats:
+        if any(term in message for term in ("delivery", "deliver", "pickup", "takeaway")):
+            return Response({
+                "reply": (
+                    "We offer home and office delivery, as well as takeaway "
+                    "and pickup. Available delivery areas and fees are shown "
+                    "at checkout. You can also track an order from the Track "
+                    "Order page."
+                ),
+                "redirect": "track" if "track" in message else "menu",
+            })
 
+        if any(term in message for term in ("payment", "pay", "m-pesa", "mpesa")):
+            return Response({
+                "reply": (
+                    "You can pay securely with M-PESA during checkout. Add "
+                    "your meals to the cart, enter your delivery details and "
+                    "follow the payment prompt on your phone."
+                ),
+                "redirect": "menu",
+            })
 
-                reply += f"⭐ {cat.category_name}\n"
-
-
-
+        if any(term in message for term in ("menu", "food", "dish", "meal")):
+            reply = (
+                "🍽️ Welcome to Nyaboke's Kitchen! Here are some of our "
+                "available meals:\n\n"
+            )
+            categories = category.objects.all()[:3]
+            for meal_category in categories:
+                reply += f"⭐ {meal_category.category_name}\n"
                 items = food.objects.filter(
-
-                    category=cat,
-
-                    is_available=True
-
+                    category=meal_category,
+                    is_available=True,
                 )[:3]
-
-
-
                 for item in items:
-
-
-                    reply += (
-                        f"• {item.item_name}"
-                        f" - ₹{item.price}\n"
-                    )
-
-
-
+                    reply += f"• {item.item_name} - KSh {item.price}\n"
                 reply += "\n"
 
+            if not categories:
+                reply += "Browse our current dishes and prices in the full menu."
+            else:
+                reply += "Browse the full menu to see all dishes and current prices."
 
+            return Response({"reply": reply, "redirect": "menu"})
 
-
-            reply += (
-                "Would you like to see the full menu?"
-            )
-
-
-
+        if "cart" in message:
             return Response({
-
-                "reply":reply,
-
-                "redirect":"menu"
-
+                "reply": (
+                    "🛒 Your cart contains the meals you've selected. "
+                    "You can update quantities or continue to checkout."
+                ),
+                "redirect": "cart",
             })
 
-
-
-
-
-
-
-        # CART
-
-        elif "cart" in message:
-
-
-
+        if "wishlist" in message or "favorite" in message or "favourite" in message:
             return Response({
-
-                "reply":
-                "🛒 Your cart contains your selected dishes.\n\n"
-                "You can update quantity or checkout.\n\n"
-                "Would you like to open your cart?",
-
-
-                "redirect":"cart"
-
+                "reply": "❤️ Your wishlist keeps your favourite meals in one place.",
+                "redirect": "wishlist",
             })
 
-
-
-
-
-
-
-        # WISHLIST
-
-        elif "wishlist" in message or "favorite" in message:
-
-
-
+        if "track" in message or "status" in message:
             return Response({
-
-                "reply":
-                "❤️ Your wishlist stores your favourite dishes.\n\n"
-                "Would you like to view your wishlist?",
-
-
-                "redirect":"wishlist"
-
+                "reply": (
+                    "🚚 Open Track Order to check your order's preparation, "
+                    "pickup and delivery status."
+                ),
+                "redirect": "track",
             })
 
-
-
-
-
-
-
-
-        # ORDERS
-
-        elif "order" in message:
-
-
-
+        if "order" in message:
             return Response({
-
-                "reply":
-                "📦 Here you can check your previous and current orders.\n\n"
-                "Would you like to open your orders?",
-
-
-                "redirect":"orders"
-
+                "reply": "📦 View your current and previous orders here.",
+                "redirect": "orders",
             })
-
-
-
-
-
-
-
-
-
-        # TRACK
-
-        elif "track" in message or "delivery" in message:
-
-
-
-            return Response({
-
-                "reply":
-                "🚚 Track your order status here.\n\n"
-                "You can check preparation, pickup and delivery status.\n\n"
-                "Would you like to track your order?",
-
-
-                "redirect":"track"
-
-            })
-
-
-
-
-
-
-
 
         return Response({
-
-            "reply":
-            "👋 I can help you with:\n\n"
-            "🍽 Menu\n"
-            "🛒 Cart\n"
-            "❤️ Wishlist\n"
-            "📦 Orders\n"
-            
-
+            "reply": (
+                "👋 Nyaboke's Kitchen serves fresh, home-style Kenyan meals. "
+                "We offer online ordering, home and office delivery, takeaway "
+                "and pickup, event catering, and meal plans. We're open daily "
+                "from 8:00 AM to 10:00 PM. Ask me about our menu, delivery, "
+                "payments, catering or meal plans."
+            ),
+            "redirect": "menu",
         })
 
 # ---------------- Contact Us ----------------

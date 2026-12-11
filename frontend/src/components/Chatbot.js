@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { API_URL } from "../api";
 import "../styles/Chatbot.css";
 
 
@@ -16,7 +17,7 @@ const Chatbot = () => {
         {
             sender:"bot",
             text:
-            "👋 Welcome to Nyaboke's Kitchen!\n\nI can help you with menu, cart, wishlist, orders and tracking."
+            "👋 Welcome to Nyaboke's Kitchen!\n\nAsk me about our meals, delivery, opening hours, catering, meal plans or payments. I can also help with your cart, wishlist and orders."
         }
 
     ]);
@@ -98,7 +99,11 @@ const Chatbot = () => {
 
                 break;
 
+            case "contact":
 
+                navigate("/contact-us");
+
+                break;
 
             default:
 
@@ -156,7 +161,7 @@ const Chatbot = () => {
 
             const response = await fetch(
 
-                "https://parampara-and-palms.onrender.com/api/chatbot/",
+                `${API_URL}/api/chatbot/`,
 
                 {
 
@@ -185,7 +190,13 @@ const Chatbot = () => {
 
             const data = await response.json();
 
+            if (!response.ok) {
+                throw new Error(data.reply || "Unable to get a response right now.");
+            }
 
+            if (typeof data.reply !== "string" || !data.reply.trim()) {
+                throw new Error("The chatbot returned an empty response.");
+            }
 
 
 
@@ -225,7 +236,7 @@ const Chatbot = () => {
                     sender:"bot",
 
                     text:
-                    "❌ Unable to connect with server."
+                    `❌ ${error.message || "Unable to connect with server."}`
 
                 }
 
@@ -421,6 +432,14 @@ const Chatbot = () => {
                                     ?
 
                                     "📦 View Orders"
+
+                                    :
+
+                                    msg.redirect==="contact"
+
+                                    ?
+
+                                    "✉️ Contact Us"
 
                                     :
 
