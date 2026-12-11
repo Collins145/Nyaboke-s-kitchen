@@ -52,9 +52,9 @@
                 {% for item in order_data %}
                 <tr>
                     <td>{{ item.food.item_name }}</td>
-                    <td>₹{{ item.food.price }}</td>
+                    <td>KSh {{ item.food.price }}</td>
                     <td>{{ item.quantity }}</td>
-                    <td>₹{{ item.total_price }}</td>
+                    <td>KSh {{ item.total_price }}</td>
                 </tr>
                 {% endfor %}
             </tbody>

@@ -5,7 +5,7 @@ from django.test import TestCase
 from django.contrib.auth.models import User
 from django.contrib.auth.hashers import check_password, make_password
 from django.test import override_settings
-from .models import ContactMessage, User as Customer, cart, category, food
+from .models import ContactMessage, OrderAddress, User as Customer, cart, category, food
 
 
 class CategoryDeleteApiTests(TestCase):
@@ -431,3 +431,42 @@ class ChatbotApiTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()['redirect'], 'cart')
+
+
+class InvoiceCurrencyTests(TestCase):
+    def test_invoice_uses_kenyan_shillings_for_item_prices(self):
+        customer = Customer.objects.create(
+            first_name='Nia',
+            last_name='Test',
+            email='nia@example.com',
+            mobile_number='0700000000',
+            password='test-password',
+        )
+        meal_category = category.objects.create(category_name='Kenyan Classics')
+        meal = food.objects.create(
+            item_name='Ugali and Sukuma',
+            category=meal_category,
+            price='250.00',
+            image='food_images/kenyan_1.jpg',
+            quantity='1 plate',
+        )
+        cart.objects.create(
+            item_name=meal.item_name,
+            User=customer,
+            food=meal,
+            quantity=1,
+            is_order_placed=True,
+            order_number='INV-001',
+        )
+        OrderAddress.objects.create(
+            User=customer,
+            order_number='INV-001',
+            address='Kisumu',
+            order_final_status='Delivered',
+        )
+
+        response = self.client.get('/api/invoice/INV-001')
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'KSh 250.00')
+        self.assertNotContains(response, '₹')
