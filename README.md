@@ -26,7 +26,9 @@ full-resolution version.
 
 ### 4. Browse the menu
 
-<a href="doc_shots/05_menu.png"><img src="doc_shots/05_menu.png" alt="Food menu with meal photos and ordering options" width="100%"></a>
+Filter the menu instantly by meal time — Breakfast, Lunch or Dinner — using the tabs below the banner:
+
+<a href="doc_shots/05_menu.png"><img src="doc_shots/05_menu.png" alt="Food menu filtered by breakfast, lunch and dinner meal-type tabs" width="100%"></a>
 
 ### 5. Find a meal
 
